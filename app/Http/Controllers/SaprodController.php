@@ -478,11 +478,12 @@ class SaprodController extends Controller
             foreach ($arr as $key => $value) {
                 if($jj > 0) $cadena .= ",";
                 $cadena .= "'$value'";
+                $jj++;
             }
 
             $existentes = Saprod::where('codinst', $ins)
                 ->where('comercial', $comercialid)
-                ->whereRaw("descrip  ($cadena)" )
+                ->whereRaw("descrip in ($cadena)" )
                 ->pluck('descrip')
                 ->toArray();
         }
