@@ -474,23 +474,29 @@ class SaprodController extends Controller
         $existentes  = [];
 
         if (!empty($arr) && $ins > 0) {
-            // Genera ambas variantes: con espacio final y sin él
-            $variantes = [];
-            foreach ($arr as $value) {
-                $variantes[] = $value;
-                $variantes[] = $value . ' ';
-                $variantes[] = rtrim($value);
-            }
-            $variantes = array_values(array_unique($variantes));
+            // Normaliza en PHP: trim + colapsa espacios múltiples a uno
+            $norm = function ($s) {
+                return preg_replace('/\s+/', ' ', trim($s));
+            };
 
+            $arrNorm = array_map($norm, $arr);
+
+            // Placeholders para whereIn seguro
+            $placeholders = implode(',', array_fill(0, count($arrNorm), '?'));
+
+            // Compara normalizado en SQL también (colapsa espacios con REGEXP_REPLACE o similar)
+            // MySQL 8+ / MariaDB 10.2+:
             $existentes = Saprod::where('codinst', $ins)
                 ->where('comercial', $comercialid)
-                ->whereIn('descrip', $variantes)
+                ->whereRaw(
+                    "TRIM(REGEXP_REPLACE(descrip, '\\\\s+', ' ')) IN ($placeholders)",
+                    $arrNorm
+                )
                 ->pluck('descrip')
                 ->toArray();
 
-            // Normaliza lo que viene de BD para que el badge coincida en la vista
-            $existentes = array_map('rtrim', $existentes);
+            // Normaliza lo que viene de BD para que la vista compare igual
+            $existentes = array_map($norm, $existentes);
         }
 
         return view('saprodpreview', compact('arr','existentes'))->render();
