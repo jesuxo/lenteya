@@ -6,6 +6,11 @@
     $porCrear = $total - $yaExisten;
 @endphp
 
+<pre style="font-size:11px;">
+ARR: {{ json_encode(array_slice($arr, -3)) }}
+EXIST: {{ json_encode($existentes ?? []) }}
+</pre>
+
 @if($yaExisten > 0)
     <div class="alert alert-warning py-2 px-3 mb-2" style="font-size:12px;">
         <i class="ri-alert-line me-1"></i>
