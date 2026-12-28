@@ -186,7 +186,7 @@ class SaprodController extends Controller
 
                     $existe = Saprod::where('comercial', $comercial->id)
                             ->where('codinst', $ins)
-                            ->where('descrip', $value." ")
+                            ->whereRaw("( descrip = '$value ' or descrip = '$value' )"  )
                             ->exists();
 
                     if ($existe) {
@@ -283,7 +283,7 @@ class SaprodController extends Controller
 
                     $existe = Saprod::where('comercial', $comercial->id)
                         ->where('codinst', $ins)
-                        ->where('descrip', $value." ")
+                        ->whereRaw("( descrip = '$value ' or descrip = '$value' )"  )
                         ->exists();
 
                     if ($existe) {
