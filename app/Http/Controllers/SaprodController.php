@@ -186,7 +186,7 @@ class SaprodController extends Controller
 
                     $existe = Saprod::where('comercial', $comercial->id)
                             ->where('codinst', $ins)
-                            ->where('descrip', $value)
+                            ->where('descrip', $value." ")
                             ->exists();
 
                     if ($existe) {
@@ -283,7 +283,7 @@ class SaprodController extends Controller
 
                     $existe = Saprod::where('comercial', $comercial->id)
                         ->where('codinst', $ins)
-                        ->where('descrip', $value)
+                        ->where('descrip', $value." ")
                         ->exists();
 
                     if ($existe) {
@@ -470,7 +470,18 @@ class SaprodController extends Controller
             }
         }
 
-        return view('saprodpreview', compact('arr'))->render();
+        $comercialid = session('comercialid', 1);
+        $existentes = [];
+
+        if (!empty($arr) && $ins > 0) {
+            $existentes = Saprod::where('codinst', $ins)
+                ->where('comercial', $comercialid)
+                ->whereIn('descrip', $arr)
+                ->pluck('descrip')
+                ->toArray();
+        }
+
+        return view('saprodpreview', compact('arr','existentes'))->render();
     }
 
     public function lpad($number, $tantos)
