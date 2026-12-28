@@ -1,11 +1,10 @@
 @php
+    $norm = fn($s) => preg_replace('/\s+/', ' ', trim($s));
+    $existentesNorm = array_map($norm, $existentes ?? []);
     $total = count($arr);
-    // Normaliza lo que viene de BD (puede traer espacios finales)
-    $existentesNorm = array_map('rtrim', $existentes ?? []);
     $yaExisten = count($existentesNorm);
     $porCrear = $total - $yaExisten;
 @endphp
-
 
 
 @if($yaExisten > 0)
@@ -25,7 +24,7 @@
         <table border="0" width="100%" style="border: 1px solid #eee">
             @foreach($arr as $index => $item)
                 @php
-                    $existe = in_array(rtrim($item), $existentesNorm);
+                    $existe = in_array($norm($item), $existentesNorm);
                 @endphp
                 <tr {{ (($index % 2) == 0) ? 'bgcolor=#eeeeee' : '' }}
                     class="d-flex align-items-center"

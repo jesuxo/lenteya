@@ -184,10 +184,14 @@ class SaprodController extends Controller
 
                 foreach ($comerciales as $comercial){
 
+                    $norm = fn($s) => preg_replace('/\s+/', ' ', trim($s));
+
                     $existe = Saprod::where('comercial', $comercial->id)
-                            ->where('codinst', $ins)
-                            ->whereRaw("TRIM(descrip) = ?", [trim($value)])
-                            ->exists();
+                        ->where('codinst', $ins)
+                        ->get()
+                        ->contains(function ($p) use ($value, $norm) {
+                            return $norm($p->descrip) === $norm($value);
+                        });
 
                     if ($existe) {
                         if ($comercial->id == 1) $omitidos++; // contar solo una vez
@@ -281,10 +285,14 @@ class SaprodController extends Controller
 
                 foreach ($comerciales as $comercial){
 
+                    $norm = fn($s) => preg_replace('/\s+/', ' ', trim($s));
+
                     $existe = Saprod::where('comercial', $comercial->id)
                         ->where('codinst', $ins)
-                        ->whereRaw("TRIM(descrip) = ?", [trim($value)])
-                        ->exists();
+                        ->get()
+                        ->contains(function ($p) use ($value, $norm) {
+                            return $norm($p->descrip) === $norm($value);
+                        });
 
                     if ($existe) {
                         if ($comercial->id == 1) $omitidos++;
@@ -473,30 +481,24 @@ class SaprodController extends Controller
         $comercialid = session('comercialid', 1);
         $existentes  = [];
 
+
         if (!empty($arr) && $ins > 0) {
-            // Normaliza en PHP: trim + colapsa espacios múltiples a uno
+            // Función de normalización: trim + colapsar múltiples espacios en uno
             $norm = function ($s) {
                 return preg_replace('/\s+/', ' ', trim($s));
             };
 
-            $arrNorm = array_map($norm, $arr);
-
-            // Placeholders para whereIn seguro
-            $placeholders = implode(',', array_fill(0, count($arrNorm), '?'));
-
-            // Compara normalizado en SQL también (colapsa espacios con REGEXP_REPLACE o similar)
-            // MySQL 8+ / MariaDB 10.2+:
-            $existentes = Saprod::where('codinst', $ins)
+            // Obtener todos los descrip de esta instancia y comercial
+            $todos = Saprod::where('codinst', $ins)
                 ->where('comercial', $comercialid)
-                ->whereRaw(
-                    "TRIM(REGEXP_REPLACE(descrip, '\\\\s+', ' ')) IN ($placeholders)",
-                    $arrNorm
-                )
                 ->pluck('descrip')
                 ->toArray();
 
-            // Normaliza lo que viene de BD para que la vista compare igual
-            $existentes = array_map($norm, $existentes);
+            // Normalizar ambos lados y luego intersectar
+            $todosNorm = array_map($norm, $todos);
+            $arrNorm   = array_map($norm, $arr);
+
+            $existentes = array_values(array_intersect($arrNorm, $todosNorm));
         }
 
         return view('saprodpreview', compact('arr','existentes'))->render();
