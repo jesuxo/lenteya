@@ -493,7 +493,7 @@ class SaprodController extends Controller
             $existentes = array_map('rtrim', $existentes);
         }
 
-        return view('saprodpreview', compact('arr','existentes', 'cadena'))->render();
+        return view('saprodpreview', compact('arr','existentes'))->render();
     }
 
     public function lpad($number, $tantos)
