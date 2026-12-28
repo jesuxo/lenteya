@@ -474,14 +474,20 @@ class SaprodController extends Controller
         $existentes = [];
 
         if (!empty($arr) && $ins > 0) {
+            $cadena = ''; $jj = 0;
+            foreach ($arr as $key => $value) {
+                if($jj > 0) $cadena .= ",";
+                $cadena .= "'$value'";
+            }
+
             $existentes = Saprod::where('codinst', $ins)
                 ->where('comercial', $comercialid)
-                ->whereIn('descrip', $arr)
+                ->whereRaw("descrip  ($cadena)" )
                 ->pluck('descrip')
                 ->toArray();
         }
 
-        return view('saprodpreview', compact('arr','existentes'))->render();
+        return view('saprodpreview', compact('arr','existentes', 'cadena'))->render();
     }
 
     public function lpad($number, $tantos)

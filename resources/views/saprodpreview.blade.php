@@ -4,7 +4,7 @@
             <p class="text-muted text-uppercase fs-13 mb-3">Previa creaci&oacute;n de productos</p>
 
             @php
-            print_r($arr);
+                echo $cadena;
                 $total = count($arr);
                 $yaExisten = count($existentes ?? []);
                 $porCrear = $total - $yaExisten;
@@ -26,7 +26,8 @@
                 <li style="font-size: 12px;">
                     <table border="0" width="100%" style="border: 1px solid #eee">
                         @foreach($arr as $index => $item)
-                            @php $existe = in_array($item, $existentes ?? []); @endphp
+                            @php
+                            $existe = in_array($item, $existentes ?? []); @endphp
                             <tr {{ (($index % 2) == 0) ? 'bgcolor=#eeeeee' : '' }}
                                 class="d-flex align-items-center"
                                 @if($existe) style="background-color:#ffe6e6 !important;" @endif>
