@@ -186,7 +186,7 @@ class SaprodController extends Controller
 
                     $existe = Saprod::where('comercial', $comercial->id)
                             ->where('codinst', $ins)
-                            ->whereRaw("( descrip = '$value ' or descrip = '$value' )"  )
+                            ->whereRaw("TRIM(descrip) = ?", [trim($value)])
                             ->exists();
 
                     if ($existe) {
@@ -283,7 +283,7 @@ class SaprodController extends Controller
 
                     $existe = Saprod::where('comercial', $comercial->id)
                         ->where('codinst', $ins)
-                        ->whereRaw("( descrip = '$value ' or descrip = '$value' )"  )
+                        ->whereRaw("TRIM(descrip) = ?", [trim($value)])
                         ->exists();
 
                     if ($existe) {
@@ -471,21 +471,26 @@ class SaprodController extends Controller
         }
 
         $comercialid = session('comercialid', 1);
-        $existentes = [];
+        $existentes  = [];
 
         if (!empty($arr) && $ins > 0) {
-            $cadena = ''; $jj = 0;
-            foreach ($arr as $key => $value) {
-                if($jj > 0) $cadena .= ",";
-                $cadena .= "'$value'";
-                $jj++;
+            // Genera ambas variantes: con espacio final y sin él
+            $variantes = [];
+            foreach ($arr as $value) {
+                $variantes[] = $value;
+                $variantes[] = $value . ' ';
+                $variantes[] = rtrim($value);
             }
+            $variantes = array_values(array_unique($variantes));
 
             $existentes = Saprod::where('codinst', $ins)
                 ->where('comercial', $comercialid)
-                ->whereRaw("descrip in ($cadena)" )
+                ->whereIn('descrip', $variantes)
                 ->pluck('descrip')
                 ->toArray();
+
+            // Normaliza lo que viene de BD para que el badge coincida en la vista
+            $existentes = array_map('rtrim', $existentes);
         }
 
         return view('saprodpreview', compact('arr','existentes', 'cadena'))->render();

@@ -4,7 +4,7 @@
             <p class="text-muted text-uppercase fs-13 mb-3">Previa creaci&oacute;n de productos</p>
 
             @php
-                echo $cadena;
+
                 $total = count($arr);
                 $yaExisten = count($existentes ?? []);
                 $porCrear = $total - $yaExisten;
